@@ -1,0 +1,182 @@
+{
+  "startedAt": "2026-11-27T18:39:31.504Z",
+  "only": "b",
+  "environment": {
+    "uname": "Linux cursor 6.12.113+ #1 SMP PREEMPT_DYNAMIC Thu Nov 26 16:06:57 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "os": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "git": "git version 2.43.0",
+    "caddy": "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=",
+    "chrome": "Google Chrome 157.0.8103.50",
+    "docker": "29.1.3",
+    "nproc": 4,
+    "meminfo": "MemTotal:       16387328 kB; MemFree:          643424 kB; MemAvailable:    4018000 kB",
+    "tlsNote": "HTTP checks set NODE_TLS_REJECT_UNAUTHORIZED=0. Chrome uses --ignore-certificate-errors. skip_install_trust is set, so the Caddy local CA is not installed into the system trust store."
+  },
+  "variantA": {
+    "measured": true,
+    "coldStartMs": 2354,
+    "viteCachesCleared": 9,
+    "coldStartIncludes": "Stopped processes, deleted .caddy-data and every worktree node_modules/.vite, then scripts/variant-a.sh start all. The clock stops when HTTP 200 checks pass for every shell page and remoteEntry of every configured feature. npm ci is not included.",
+    "warmRestartMs": 1918,
+    "warmRestartIncludes": "Processes stopped. node_modules, Vite caches, and the Caddy data directory from the cold run were kept.",
+    "ram": {
+      "samples": [
+        {
+          "rssKiB": 1921264,
+          "pidCount": 37
+        },
+        {
+          "rssKiB": 1921288,
+          "pidCount": 37
+        },
+        {
+          "rssKiB": 1921304,
+          "pidCount": 37
+        }
+      ],
+      "medianKiB": 1921288,
+      "medianMiB": 1876.3
+    },
+    "ramIncludes": "Sum of RSS for the pidfiles in .run (Caddy and each npm/vite process) plus their child processes. Three samples, one second apart. Median reported.",
+    "disk": {
+      "worktreeBytes": 699495678,
+      "worktreeNodeModulesBytes": 697921965,
+      "worktreeNodeModulesDirs": 9,
+      "worktreeSourceBytes": 1573713,
+      "caddyDataBytes": 16881,
+      "bareRepoBytes": 140039,
+      "templateNodeModules": {
+        "bytes": 225427862,
+        "count": 3
+      }
+    },
+    "hmr": {
+      "measured": true,
+      "samples": [
+        {
+          "ms": 43,
+          "ok": true,
+          "fullReload": false
+        },
+        {
+          "ms": null,
+          "ok": false,
+          "fullReload": false,
+          "error": "Waiting failed: 20000ms exceeded",
+          "logs": []
+        }
+      ],
+      "medianMs": 43,
+      "anyFullReload": false,
+      "feature2Mark": "mark:alpha",
+      "feature2FileUnchanged": true,
+      "reason": null,
+      "followUp": {
+        "gapMs": 500,
+        "samples": [
+          {
+            "ms": 27,
+            "ok": true,
+            "fullReload": false
+          },
+          {
+            "ms": 34,
+            "ok": true,
+            "fullReload": false
+          },
+          {
+            "ms": 33,
+            "ok": true,
+            "fullReload": false
+          }
+        ],
+        "medianMs": 33,
+        "note": "Same edit path as the bench loop, with 500ms between samples so a second save is not coalesced into the first watcher event. No console errors. feature2 was not edited."
+      }
+    }
+  },
+  "variantB": {
+    "measured": true,
+    "coldStartMs": 6739,
+    "warmRestartMs": 3750,
+    "imagePullMs": 3500,
+    "coldStartIncludes": "Images were already present (pull timed separately at 3500 ms and excluded). Volumes were deleted first. Clock starts at compose up of the edge proxy plus all three feature projects and stops when the same nine HTTPS checks used for variant A return 200. Each container runs npm ci --offline from the host npm cache into an empty node_modules volume before vite.",
+    "warmRestartIncludes": "Containers stopped, volumes and images kept, then started again. npm ci was skipped because node_modules/.bin/vite was already in the volume.",
+    "hmr": {
+      "measured": true,
+      "gapMs": 500,
+      "samples": [
+        {
+          "ms": 107,
+          "ok": true,
+          "fullReload": false
+        },
+        {
+          "ms": 82,
+          "ok": true,
+          "fullReload": false
+        },
+        {
+          "ms": 99,
+          "ok": true,
+          "fullReload": false
+        }
+      ],
+      "medianMs": 99,
+      "anyFullReload": false,
+      "note": "Edit of feature1 remote-a src/mark.ts on the host bind mount. WATCH_POLLING=1, interval 200. Shell DOM updated without a full reload. 500 ms between samples."
+    },
+    "ram": {
+      "instrument": "docker stats --no-stream MemUsage, summed across the 10 mfe containers",
+      "samplesMiB": [
+        858.28,
+        762.13,
+        724.64
+      ],
+      "medianMiB": 762.13
+    },
+    "disk": {
+      "dockerSystemDf": "Images 445.6MB, containers writable layer 24.41MB, local volumes 697.9MB (11 volumes).",
+      "images": {
+        "node": "329MB",
+        "caddy": "92MB",
+        "totalReported": "445.6MB"
+      },
+      "volumesReported": "697.9MB"
+    },
+    "notInTheSuccessfulNumbers": {
+      "registryNpmCi": "Nine parallel npm ci installs against registry.npmjs.org exited with ETIMEDOUT. HTTP checks stayed 502 for 600000 ms. The compose command was changed to npm ci --offline against the host npm cache.",
+      "bridgeFirewall": "iptables-legacy FORWARD policy was DROP. Container-to-container dials timed out (502) while published host ports returned 200. Setting the legacy FORWARD policy to ACCEPT made network aliases reachable. That change is outside the repo."
+    }
+  },
+  "addFeature": {
+    "measured": true,
+    "elapsedMs": 2929,
+    "steps": [
+      "edit workspace.config.json",
+      "create git branch feature/feature4",
+      "add git worktree .worktrees/feature4",
+      "checkout submodules in the worktree",
+      "npm ci in each app",
+      "regenerate env, Caddyfile, and compose"
+    ],
+    "stepCount": 6,
+    "createdGeneratedFiles": [
+      "generated/compose/feature4.yml"
+    ],
+    "worktreeFilesExcludingNodeModules": 91,
+    "configChanged": true,
+    "operatorCommands": [
+      "./scripts/mfe.sh add-feature feature4 4"
+    ],
+    "stdout": "STEP edit workspace.config.json\nadded feature4 index 4\nSTEP create git branch feature/feature4\nSTEP add git worktree .worktrees/feature4\nHEAD is now at 602b389 Add shell and remote submodules.\nSTEP checkout submodules in the worktree\nSubmodule path 'apps/remote-a': checked out '8f4724b09b86456e3fdce9f7a4e2b4903fb69597'\nSubmodule path 'apps/remote-b': checked out '438d54929d908076cbd0b317ad87e552e7d534df'\nSubmodule path 'apps/shell': checked out 'd3510fec5640b51a77b36a99733d5f42fa4d0d8d'\nSTEP npm ci in each app\n\nadded 81 packages in 804ms\n\nadded 81 packages in 889ms\n\nadded 81 packages in 909ms\nSTEP regenerate env, Caddyfile, and compose\ngenerated caddy, 4 compose files, 12 env files\nadded feature4\n"
+  },
+  "finishedAt": "2026-11-27T18:49:40.713Z",
+  "environmentAtVariantA": {
+    "note": "Variant A timings were taken before Docker was installed. Dockerd was not running.",
+    "docker": "not available (spawnSync docker ENOENT)",
+    "meminfo": "MemTotal: 16387328 kB; MemFree: 533216 kB; MemAvailable: 3403476 kB"
+  }
+}

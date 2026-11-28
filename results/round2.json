@@ -1,0 +1,17 @@
+{
+  "round": 2,
+  "hostNode": "22.23.4",
+  "pins": { "shell": "18.20.8", "remote-a": "20.20.2", "remote-b": "22.23.4" },
+  "refusalMs": 47,
+  "miseInstallMs": { "18.20.8": 1380, "20.20.2": 1441, "22.23.4": 1821 },
+  "miseExecMs": { "18.20.8": 37, "20.20.2": 35, "22.23.4": 33 },
+  "dockerPullThreeImagesMs": 7494,
+  "a2": { "coldMs": 2210, "warmMs": 1450, "rssKiB": 1545524 },
+  "b": { "coldMs": 7251, "warmMs": 2049, "dockerStatsMiB": 574.77 },
+  "c": { "coldMs": 6635, "warmMs": 2015, "dockerStatsMiB": 611.21 },
+  "hybrid": { "coldMs": 4626, "warmMs": 1926, "dockerStatsMiB": 321.34, "hostRssKiB": 600704 },
+  "addFeatureMs": 3159,
+  "nodeModulesBytes": 900062325,
+  "miseNodeBytes": { "18.20.8": 154001127, "20.20.2": 160078146, "22.23.4": 196456783 },
+  "hmr": "not measured: remote Vite logged hmr update, shell DOM did not change within 15s on A2 and B"
+}
