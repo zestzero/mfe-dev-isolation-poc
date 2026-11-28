@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local checkouts and process state. Recreated by scripts/setup.sh.
+.worktrees/
+.git-remotes/
+.run/
+.caddy-data/
+.caddy-config/
+bin/
+
+# Generated per app. Ports and remote URLs, never committed.
+**/.env.local
+
+.DS_Store
+*.log

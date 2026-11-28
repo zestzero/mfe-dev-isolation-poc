@@ -1,0 +1,9 @@
+[submodule "shell"]
+	path = apps/shell
+	url = https://github.com/example-org/mfe-shell.git
+[submodule "remote-a"]
+	path = apps/remote-a
+	url = https://github.com/example-org/mfe-remote-a.git
+[submodule "remote-b"]
+	path = apps/remote-b
+	url = https://github.com/example-org/mfe-remote-b.git

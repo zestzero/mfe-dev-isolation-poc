@@ -1,0 +1,13 @@
+{
+  "name": "mfe-local-envs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test scripts/plan.test.mjs",
+    "generate": "node scripts/generate.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.19.0"
+  }
+}
