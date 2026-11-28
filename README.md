@@ -44,32 +44,66 @@ Caddy terminates TLS with its internal CA (`tls internal`) and proxies to the de
 
 `*.local` is mDNS (Bonjour/Avahi). It is a poor fit for a pile of generated names: resolution can be slow, and it collides with machines advertising themselves on the network. A custom suffix such as `shell.feature1.mfe.test` needs a resolver. dnsmasq can do that with `address=/mfe.test/127.0.0.1`. This POC stays on `*.localhost` so a laptop with no extra resolver still works.
 
-## Run variant A
+## Setup
 
-Requirements: Node 22, git, and `curl`. Setup downloads Caddy 2.11.9 into `bin/` (gitignored) and grants it `cap_net_bind_service` so it can listen on 443 without root.
+Clone the repo, then build the local submodules and the three feature worktrees.
+
+You need git, curl, and a host Node.js with npm. The generator and `scripts/setup.sh` run on that host Node. Each app process later runs on the version in its own `.node-version` file (shell 18.20.8, remote-a 20.20.2, remote-b 22.23.4). `scripts/install-caddy.sh` downloads Caddy 2.11.9 for Linux x86_64 into `bin/` (gitignored). Listening on 80 and 443 needs `cap_net_bind_service` on that binary; the script applies it with `sudo -n setcap` when passwordless sudo is available. Variant B and variant C also need Docker Compose v2. `./scripts/mfe.sh verify` loads the shells in headless Chrome at `CHROME_PATH`, or `/usr/local/bin/google-chrome` when that variable is unset.
 
 ```bash
+git clone https://github.com/zestzero/mfe-dev-isolation-poc
+cd mfe-dev-isolation-poc
+chmod +x scripts/*.sh scripts/lib/*.sh
 npm install
-npm install --prefix templates/shell
-npm install --prefix templates/remote-a
-npm install --prefix templates/remote-b
+./scripts/install-mise.sh
 ./scripts/mfe.sh setup
-./scripts/mfe.sh a start all
+```
+
+`chmod` matters for a GitHub checkout: the shell scripts are stored without the executable bit. `npm install` at the repo root installs `puppeteer-core` for `verify` and the tests. `./scripts/install-mise.sh` installs [mise](https://mise.jdx.dev) into `~/.local/bin` when it is missing, then installs the three Node versions named in `workspace.config.json` and turns on idiomatic `.node-version` files. Put `~/.local/bin` on `PATH` if later commands cannot find `mise`.
+
+`./scripts/mfe.sh setup` then:
+
+1. Seeds `.git-remotes/shell.git`, `remote-a.git`, and `remote-b.git` from `templates/`. The seed commit uses author `mfe-poc` and date `2026-01-01T00:00:00Z`, so a fresh clone gets the same gitlink SHAs. The lockfiles already live in the templates.
+2. Registers `apps/shell`, `apps/remote-a`, and `apps/remote-b`. `.gitmodules` keeps the example GitHub URLs. Local git config points the same submodules at the bare repos. Setup commits that change when the gitlinks are new.
+3. Adds `.worktrees/feature1`, `.worktrees/feature2`, and `.worktrees/feature3` on branches `feature/featureN`, and checks out the submodules in each worktree.
+4. Runs `npm ci` in every worktree app with the host npm, filling the host npm cache that variant B and C later use offline.
+5. Downloads Caddy and writes `generated/`, plus each shell's `.env.local`.
+
+Open `https://shell.feature1.localhost` and `https://shell.feature2.localhost` after the start command in the next section. The browser warns until you trust `.caddy-data/caddy/pki/authorities/local/root.crt`.
+
+## Run variant A2
+
+A2 is the daily runtime when the pins differ. It is variant A with `mise exec node@<version>` in front of each dev server, and the same host Caddy.
+
+```bash
+./scripts/mfe.sh a2 start all
 ./scripts/mfe.sh verify
-./scripts/mfe.sh a status
-./scripts/mfe.sh a stop all
+./scripts/mfe.sh a2 status
+./scripts/mfe.sh a2 stop all
 ```
 
 `verify` with no arguments checks features 1 and 2: HTTP 200 on each shell page and both `remoteEntry.js` URLs, then a headless Chrome load that waits until each shell shows its own catalog and cart remotes. Pass feature names to check a different set. `--http-only` skips the browser.
+
+Start one feature with `./scripts/mfe.sh a2 start feature2`.
+
+## Run variant A
+
+Variant A starts every app with the system `node`. Start refuses when that binary disagrees with the app's `.node-version`. On a machine whose `node -v` is 22.23.4, remote-b can start and shell and remote-a cannot. Use A2 above for this repo's pins. `ALLOW_WRONG_NODE=1` skips the check.
+
+```bash
+./scripts/mfe.sh a start all
+./scripts/mfe.sh a status
+./scripts/mfe.sh a stop all
+```
 
 Start one feature with `./scripts/mfe.sh a start feature2`.
 
 ## Run variant B
 
-Requirements: Docker Compose v2. Variant A and variant B both bind host ports 80 and 443, so stop one before starting the other.
+Requirements: Docker Compose v2. Variant A, A2, and variant B all bind host ports 80 and 443, so stop the host Caddy before starting Compose.
 
 ```bash
-./scripts/mfe.sh a stop all
+./scripts/mfe.sh a2 stop all
 ./scripts/mfe.sh b start all
 ./scripts/mfe.sh verify
 ./scripts/mfe.sh b stop all
@@ -89,7 +123,7 @@ On this machine, `iptables-legacy` had `FORWARD` policy `DROP`, and Caddy could 
 
 ```bash
 ./scripts/mfe.sh add-feature feature4 4
-./scripts/mfe.sh a start feature4
+./scripts/mfe.sh a2 start feature4
 ```
 
 That edits `workspace.config.json`, creates `feature/feature4` and `.worktrees/feature4`, checks out the submodules, installs dependencies, and regenerates env files, the Caddyfile, and `generated/compose/feature4.yml`. Ports are 4400, 4401, and 4402. Remove it with `./scripts/mfe.sh remove-feature feature4`.
