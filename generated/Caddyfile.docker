@@ -1,0 +1,70 @@
+# Generated from workspace.config.json by scripts/generate.mjs. Do not edit.
+# The default localhost admin endpoint stays enabled so scripts can reload and stop Caddy.
+{
+	auto_https disable_redirects
+	local_certs
+	skip_install_trust
+}
+
+shell.feature1.localhost {
+	tls internal
+	reverse_proxy shell.feature1:4100 {
+		header_up Host {http.request.host}
+	}
+}
+
+remote-a.feature1.localhost {
+	tls internal
+	reverse_proxy remote-a.feature1:4101 {
+		header_up Host {http.request.host}
+	}
+}
+
+remote-b.feature1.localhost {
+	tls internal
+	reverse_proxy remote-b.feature1:4102 {
+		header_up Host {http.request.host}
+	}
+}
+
+shell.feature2.localhost {
+	tls internal
+	reverse_proxy shell.feature2:4200 {
+		header_up Host {http.request.host}
+	}
+}
+
+remote-a.feature2.localhost {
+	tls internal
+	reverse_proxy remote-a.feature2:4201 {
+		header_up Host {http.request.host}
+	}
+}
+
+remote-b.feature2.localhost {
+	tls internal
+	reverse_proxy remote-b.feature2:4202 {
+		header_up Host {http.request.host}
+	}
+}
+
+shell.feature3.localhost {
+	tls internal
+	reverse_proxy shell.feature3:4300 {
+		header_up Host {http.request.host}
+	}
+}
+
+remote-a.feature3.localhost {
+	tls internal
+	reverse_proxy remote-a.feature3:4301 {
+		header_up Host {http.request.host}
+	}
+}
+
+remote-b.feature3.localhost {
+	tls internal
+	reverse_proxy remote-b.feature3:4302 {
+		header_up Host {http.request.host}
+	}
+}

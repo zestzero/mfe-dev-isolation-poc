@@ -1,0 +1,29 @@
+# Shared edge proxy for every feature compose project.
+# Feature routes live in generated/Caddyfile.docker, not in this file.
+name: mfe-edge
+services:
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../generated/Caddyfile.docker:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - mfe
+    command:
+      - caddy
+      - run
+      - --config
+      - /etc/caddy/Caddyfile
+      - --adapter
+      - caddyfile
+networks:
+  mfe:
+    name: mfe
+volumes:
+  caddy_data:
+  caddy_config:
