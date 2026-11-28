@@ -1,0 +1,87 @@
+# Generated from workspace.config.json by scripts/generate.mjs. Do not edit.
+# Bind-mounted source, named volume for node_modules, polling watcher for Docker Desktop.
+name: mfe-feature1
+services:
+  shell:
+    image: node:18.20.8-bookworm-slim
+    init: true
+    working_dir: /src
+    command:
+      - sh
+      - -c
+      - "if [ ! -x node_modules/.bin/vite ]; then npm ci --offline --no-audit --no-fund; fi && exec npm run dev"
+    env_file:
+      - ../../.worktrees/feature1/apps/shell/.env.local
+    environment:
+      WATCH_POLLING: "1"
+      CHOKIDAR_USEPOLLING: "1"
+      WATCH_POLL_INTERVAL: "200"
+    volumes:
+      - ../../.worktrees/feature1/apps/shell:/src
+      - shell_node_modules:/src/node_modules
+      - ${NPM_CACHE}:/root/.npm:ro
+    ports:
+      - "4100:4100"
+    container_name: mfe-feature1-shell
+    networks:
+      mfe:
+        aliases:
+          - shell.feature1
+  remote-a:
+    image: node:20.20.2-bookworm-slim
+    init: true
+    working_dir: /src
+    command:
+      - sh
+      - -c
+      - "if [ ! -x node_modules/.bin/vite ]; then npm ci --offline --no-audit --no-fund; fi && exec npm run dev"
+    env_file:
+      - ../../.worktrees/feature1/apps/remote-a/.env.local
+    environment:
+      WATCH_POLLING: "1"
+      CHOKIDAR_USEPOLLING: "1"
+      WATCH_POLL_INTERVAL: "200"
+    volumes:
+      - ../../.worktrees/feature1/apps/remote-a:/src
+      - remote_a_node_modules:/src/node_modules
+      - ${NPM_CACHE}:/root/.npm:ro
+    ports:
+      - "4101:4101"
+    container_name: mfe-feature1-remote-a
+    networks:
+      mfe:
+        aliases:
+          - remote-a.feature1
+  remote-b:
+    image: node:22.23.4-bookworm-slim
+    init: true
+    working_dir: /src
+    command:
+      - sh
+      - -c
+      - "if [ ! -x node_modules/.bin/vite ]; then npm ci --offline --no-audit --no-fund; fi && exec npm run dev"
+    env_file:
+      - ../../.worktrees/feature1/apps/remote-b/.env.local
+    environment:
+      WATCH_POLLING: "1"
+      CHOKIDAR_USEPOLLING: "1"
+      WATCH_POLL_INTERVAL: "200"
+    volumes:
+      - ../../.worktrees/feature1/apps/remote-b:/src
+      - remote_b_node_modules:/src/node_modules
+      - ${NPM_CACHE}:/root/.npm:ro
+    ports:
+      - "4102:4102"
+    container_name: mfe-feature1-remote-b
+    networks:
+      mfe:
+        aliases:
+          - remote-b.feature1
+volumes:
+  shell_node_modules:
+  remote_a_node_modules:
+  remote_b_node_modules:
+networks:
+  mfe:
+    external: true
+    name: mfe
