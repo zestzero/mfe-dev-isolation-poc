@@ -1,0 +1,52 @@
+{
+  "basePort": 4000,
+  "portStride": 100,
+  "domainSuffix": "localhost",
+  "caddyVersion": "2.11.9",
+  "caddyImage": "caddy:2.11.9",
+  "apps": [
+    {
+      "id": "shell",
+      "federationName": "shell",
+      "role": "host",
+      "offset": 0,
+      "template": "templates/shell",
+      "githubUrl": "https://github.com/example-org/mfe-shell.git",
+      "node": "18.20.8"
+    },
+    {
+      "id": "remote-a",
+      "federationName": "remote_a",
+      "role": "remote",
+      "offset": 1,
+      "exposes": "./Widget",
+      "template": "templates/remote-a",
+      "githubUrl": "https://github.com/example-org/mfe-remote-a.git",
+      "node": "20.20.2"
+    },
+    {
+      "id": "remote-b",
+      "federationName": "remote_b",
+      "role": "remote",
+      "offset": 2,
+      "exposes": "./Widget",
+      "template": "templates/remote-b",
+      "githubUrl": "https://github.com/example-org/mfe-remote-b.git",
+      "node": "22.23.4"
+    }
+  ],
+  "features": [
+    {
+      "name": "feature1",
+      "index": 1
+    },
+    {
+      "name": "feature2",
+      "index": 2
+    },
+    {
+      "name": "feature3",
+      "index": 3
+    }
+  ]
+}
