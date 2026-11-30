@@ -18,7 +18,7 @@ test("port blocks and domains follow base 4000 + index * 100 + offset", () => {
   assert.equal(feature1.byId.shell.domain, "shell.feature1.localhost");
   assert.equal(
     feature1.byId["remote-a"].remoteEntryUrl,
-    "https://remote-a.feature1.localhost/remoteEntry.js",
+    "https://remote-a.feature1.localhost:8443/remoteEntry.js",
   );
   assert.equal(feature1.byId.shell.node, "18.20.8");
   assert.equal(feature1.byId["remote-a"].node, "20.20.2");
@@ -30,28 +30,31 @@ test("port blocks and domains follow base 4000 + index * 100 + offset", () => {
 test("shell env carries remote entry urls and remotes do not", () => {
   const plan = featurePlan(loadConfig());
   const feature2 = plan.find((feature) => feature.name === "feature2");
-  const shellEnv = envText(feature2, feature2.byId.shell);
-  const remoteEnv = envText(feature2, feature2.byId["remote-a"]);
+  const shellEnv = envText(loadConfig(), feature2, feature2.byId.shell);
+  const remoteEnv = envText(loadConfig(), feature2, feature2.byId["remote-a"]);
   assert.match(
     shellEnv,
-    /^VITE_REMOTE_A_URL=https:\/\/remote-a\.feature2\.localhost\/remoteEntry\.js$/m,
+    /^VITE_REMOTE_A_URL=https:\/\/remote-a\.feature2\.localhost:8443\/remoteEntry\.js$/m,
   );
   assert.match(
     shellEnv,
-    /^VITE_REMOTE_B_URL=https:\/\/remote-b\.feature2\.localhost\/remoteEntry\.js$/m,
+    /^VITE_REMOTE_B_URL=https:\/\/remote-b\.feature2\.localhost:8443\/remoteEntry\.js$/m,
   );
   assert.equal(shellEnv.includes("http://127.0.0.1"), false);
   assert.equal(remoteEnv.includes("VITE_REMOTE_A_URL"), false);
   assert.match(remoteEnv, /^NODE_VERSION=20\.20\.2$/m);
   assert.match(remoteEnv, /^PORT=4201$/m);
-  assert.match(remoteEnv, /^PUBLIC_ORIGIN=https:\/\/remote-a\.feature2\.localhost$/m);
+  assert.match(remoteEnv, /^HMR_CLIENT_PORT=8443$/m);
+  assert.match(remoteEnv, /^PUBLIC_ORIGIN=https:\/\/remote-a\.feature2\.localhost:8443$/m);
 });
 
 test("caddy and compose are two views of the same plan", () => {
   const config = loadConfig();
   const plan = featurePlan(config);
-  const host = renderCaddyfile(plan, "host");
-  const docker = renderCaddyfile(plan, "docker");
+  const host = renderCaddyfile(config, plan, "host");
+  const docker = renderCaddyfile(config, plan, "docker");
+  assert.match(host, /^\thttp_port 8080$/m);
+  assert.match(host, /^\thttps_port 8443$/m);
   assert.match(host, /shell\.feature1\.localhost \{/);
   assert.match(host, /reverse_proxy 127\.0\.0\.1:4100 \{/);
   assert.match(host, /header_up Host \{http\.request\.host\}/);
@@ -71,5 +74,7 @@ test("caddy and compose are two views of the same plan", () => {
   assert.equal(all.match(/image: node:18\.20\.8-bookworm-slim/g).length, 3);
   assert.equal(all.match(/image: node:20\.20\.2-bookworm-slim/g).length, 3);
   assert.match(all, /^name: mfe$/m);
+  assert.match(all, /- "8443:8443"/);
+  assert.equal(all.includes("443:443"), false);
   assert.match(all, /container_name: mfe-feature3-remote-b/);
 });

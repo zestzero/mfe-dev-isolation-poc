@@ -1,6 +1,8 @@
 # Generated from workspace.config.json by scripts/generate.mjs. Do not edit.
 # The default localhost admin endpoint stays enabled so scripts can reload and stop Caddy.
 {
+	http_port 8080
+	https_port 8443
 	auto_https disable_redirects
 	local_certs
 	skip_install_trust

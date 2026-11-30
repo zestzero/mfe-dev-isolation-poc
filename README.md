@@ -36,9 +36,9 @@ Offsets are shell `0`, remote-a `1`, remote-b `2`. Feature indexes start at 1.
 | feature2 | 4200 | 4201 | 4202 |
 | feature3 | 4300 | 4301 | 4302 |
 
-Domains are `<app>.<feature>.localhost`, for example `https://shell.feature1.localhost` and `https://remote-a.feature1.localhost/remoteEntry.js`. `*.localhost` resolves to 127.0.0.1, so nothing is written to `/etc/hosts`.
+Domains are `<app>.<feature>.localhost`, for example `https://shell.feature1.localhost:8443` and `https://remote-a.feature1.localhost:8443/remoteEntry.js`. Caddy listens on `httpsPort` (8443) and `httpPort` (8080) from `workspace.config.json`, so it does not collide with anything already on 80/443. Set `httpsPort` to 443 to get URLs without a port; the generated origins, Caddyfiles, compose port mappings, and `HMR_CLIENT_PORT` follow. `*.localhost` resolves to 127.0.0.1, so nothing is written to `/etc/hosts`.
 
-Caddy terminates TLS with its internal CA (`tls internal`) and proxies to the dev servers. The root is not installed into the system trust store (`skip_install_trust`). Browsers will warn until you trust `.caddy-data/caddy/pki/authorities/local/root.crt` (or run `caddy trust` against that CA). The verify script checks status codes without requiring that trust.
+Caddy terminates TLS with its internal CA (`tls internal`) and proxies to the dev servers. The root is not installed into the system trust store (`skip_install_trust`). Browsers will warn until you trust `.caddy-data/caddy/pki/authorities/local/root.crt`: after the first start, run `./scripts/mfe.sh trust` (macOS login keychain, or system store on Linux), then restart the browser. The verify script checks status codes without requiring that trust.
 
 ### Other domain suffixes
 
@@ -48,7 +48,7 @@ Caddy terminates TLS with its internal CA (`tls internal`) and proxies to the de
 
 Clone the repo, then build the local submodules and the three feature worktrees.
 
-You need git, curl, and a host Node.js with npm. The generator and `scripts/setup.sh` run on that host Node. Each app process later runs on the version in its own `.node-version` file (shell 18.20.8, remote-a 20.20.2, remote-b 22.23.4). `scripts/install-caddy.sh` downloads Caddy 2.11.9 for Linux x86_64 into `bin/` (gitignored). Listening on 80 and 443 needs `cap_net_bind_service` on that binary; the script applies it with `sudo -n setcap` when passwordless sudo is available. Variant B and variant C also need Docker Compose v2. `./scripts/mfe.sh verify` loads the shells in headless Chrome at `CHROME_PATH`, or `/usr/local/bin/google-chrome` when that variable is unset.
+You need git, curl, and a host Node.js with npm. The generator and `scripts/setup.sh` run on that host Node. Each app process later runs on the version in its own `.node-version` file (shell 18.20.8, remote-a 20.20.2, remote-b 22.23.4). `scripts/install-caddy.sh` downloads Caddy 2.11.9 for Linux x86_64 into `bin/` (gitignored). On Linux the script applies `cap_net_bind_service` with `sudo -n setcap` when passwordless sudo is available; that only matters if you set `httpPort` or `httpsPort` below 1024. Variant B and variant C also need Docker Compose v2. `./scripts/mfe.sh verify` loads the shells in headless Chrome at `CHROME_PATH`, or `/usr/local/bin/google-chrome` when that variable is unset.
 
 ```bash
 git clone https://github.com/zestzero/mfe-dev-isolation-poc
@@ -69,7 +69,7 @@ npm install
 4. Runs `npm ci` in every worktree app with the host npm, filling the host npm cache that variant B and C later use offline.
 5. Downloads Caddy and writes `generated/`, plus each shell's `.env.local`.
 
-Open `https://shell.feature1.localhost` and `https://shell.feature2.localhost` after the start command in the next section. The browser warns until you trust `.caddy-data/caddy/pki/authorities/local/root.crt`.
+Open `https://shell.feature1.localhost:8443` and `https://shell.feature2.localhost:8443` after the start command in the next section. The browser warns until you trust `.caddy-data/caddy/pki/authorities/local/root.crt`.
 
 ## Run variant A2
 
@@ -100,7 +100,7 @@ Start one feature with `./scripts/mfe.sh a start feature2`.
 
 ## Run variant B
 
-Requirements: Docker Compose v2. Variant A, A2, and variant B all bind host ports 80 and 443, so stop the host Caddy before starting Compose.
+Requirements: Docker Compose v2. Variant A, A2, and variant B all bind host ports `httpPort` and `httpsPort` (8080 and 8443), so stop the host Caddy before starting Compose.
 
 ```bash
 ./scripts/mfe.sh a2 stop all

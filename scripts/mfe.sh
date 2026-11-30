@@ -12,6 +12,7 @@ case "$cmd" in
   b) bash scripts/variant-b.sh "$@" ;;
   c) bash scripts/variant-c.sh "$@" ;;
   hybrid) bash scripts/variant-hybrid.sh "$@" ;;
+  trust) bash scripts/trust-ca.sh "$@" ;;
   check-node) node scripts/check-node.mjs "$@" ;;
   verify) node scripts/verify.mjs "$@" ;;
   bench) node scripts/bench.mjs "$@" ;;
@@ -28,6 +29,7 @@ usage: ./scripts/mfe.sh <command>
   b probe|start|stop|down|status ...
   c start|stop|down|status|logs
   hybrid start|stop [feature|all]
+  trust
   check-node --agree
   verify [--http-only] [feature ...]
   bench [--only a|b|add]

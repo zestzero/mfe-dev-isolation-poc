@@ -55,12 +55,12 @@ test("dashboard rows take port, url, and node from the workspace plan", () => {
   assert.ok(shell);
   assert.equal(shell.port, 4100);
   assert.equal(shell.node, "18.20.8");
-  assert.equal(shell.url, "https://shell.feature1.localhost");
+  assert.equal(shell.url, "https://shell.feature1.localhost:8443");
   assert.equal(shell.state, "stopped");
   assert.ok(remote);
   assert.equal(remote.port, 4201);
   assert.equal(remote.node, "20.20.2");
-  assert.equal(remote.url, "https://remote-a.feature2.localhost");
+  assert.equal(remote.url, "https://remote-a.feature2.localhost:8443");
   assert.equal(rows.length, 9);
 });
 

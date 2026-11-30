@@ -5,10 +5,11 @@ import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { appDir, repoRoot } from "./lib/plan.mjs";
+import { appDir, featurePlan, loadConfig, repoRoot } from "./lib/plan.mjs";
 import { diskBytes, sumMatchingDirs, treeRssKiB } from "./lib/measure.mjs";
 
 const root = repoRoot();
+const plan = featurePlan(loadConfig(root));
 const onlyArg = process.argv.indexOf("--only");
 const only = onlyArg === -1 ? "all" : process.argv[onlyArg + 1];
 const result = {
@@ -140,7 +141,7 @@ async function measureHmr() {
       if (message.type() === "error") logs.push(message.text());
     });
     page.on("pageerror", (error) => logs.push(String(error)));
-    await page.goto("https://shell.feature1.localhost/", {
+    await page.goto(`${plan.find((item) => item.name === "feature1").host.origin}/`, {
       waitUntil: "domcontentloaded",
       timeout: 30000,
     });
@@ -179,7 +180,7 @@ async function measureHmr() {
       }
     }
     const other = await browser.newPage();
-    await other.goto("https://shell.feature2.localhost/", {
+    await other.goto(`${plan.find((item) => item.name === "feature2").host.origin}/`, {
       waitUntil: "domcontentloaded",
       timeout: 30000,
     });

@@ -211,7 +211,7 @@ export async function caddyStatus(root = repoRoot()): Promise<CaddyStatus> {
   const file = path.join(mfeStateDir(root), "caddy.pid");
   const pid = readPid(file);
   const alive = pid !== null && isPidAlive(pid);
-  const portOpen = await isPortOpen(443);
+  const portOpen = await isPortOpen(loadConfig(root).httpsPort);
   return {
     state: classifyProcess({ pidAlive: alive, hadPidFile: pid !== null, portOpen }),
     pid: alive ? pid : null,
@@ -226,10 +226,11 @@ async function ensureCaddy(root: string): Promise<string> {
     runChecked(binary, ["reload", "--config", caddyfile(root), "--force"], caddyEnv(root), "caddy reload failed");
     return "caddy reloaded";
   }
-  if (await isPortOpen(443)) {
+  const { httpsPort } = loadConfig(root);
+  if (await isPortOpen(httpsPort)) {
     const reloaded = run(binary, ["reload", "--config", caddyfile(root), "--force"], caddyEnv(root));
-    if (reloaded.status === 0) return "caddy already on 443; reloaded";
-    throw new Error(`port 443 is in use\n${reloaded.stderr || reloaded.stdout}`);
+    if (reloaded.status === 0) return `caddy already on ${httpsPort}; reloaded`;
+    throw new Error(`port ${httpsPort} is in use\n${reloaded.stderr || reloaded.stdout}`);
   }
   clearPid(file);
   fs.mkdirSync(mfeStateDir(root), { recursive: true });

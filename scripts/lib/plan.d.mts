@@ -12,6 +12,8 @@ export interface ConfigApp {
 export interface WorkspaceConfig {
   basePort: number;
   portStride: number;
+  httpPort: number;
+  httpsPort: number;
   domainSuffix: string;
   caddyVersion: string;
   caddyImage: string;
@@ -49,7 +51,7 @@ export function loadConfig(root?: string): WorkspaceConfig;
 export function validateConfig(config: WorkspaceConfig): void;
 export function remoteEnvKey(appId: string): string;
 export function featurePlan(config: WorkspaceConfig): PlannedFeature[];
-export function envText(feature: PlannedFeature, app: PlannedApp): string;
+export function envText(config: WorkspaceConfig, feature: PlannedFeature, app: PlannedApp): string;
 export function worktreeDir(root: string, featureName: string): string;
 export function appDir(root: string, featureName: string, appId: string): string;
 export function saveConfig(root: string, config: WorkspaceConfig): void;

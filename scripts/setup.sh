@@ -50,7 +50,7 @@ seed_app() {
 while IFS=$'\t' read -r id template github _role; do
   seed_app "$id" "$template"
   bare="$ROOT/.git-remotes/${id}.git"
-  if ! git config -f .gitmodules --get "submodule.${id}.path" >/dev/null 2>&1; then
+  if [[ -z "$(git ls-files -s -- "apps/${id}")" ]]; then
     git_file submodule add --name "$id" "$bare" "apps/${id}"
   fi
   git config -f .gitmodules "submodule.${id}.url" "$github"

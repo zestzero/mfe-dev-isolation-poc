@@ -23,6 +23,14 @@ export function validateConfig(config) {
   if (!Number.isInteger(config.portStride) || config.portStride < 10) {
     throw new Error("workspace.config.json portStride must be an integer >= 10");
   }
+  for (const key of ["httpPort", "httpsPort"]) {
+    if (!Number.isInteger(config[key]) || config[key] < 1 || config[key] > 65535) {
+      throw new Error(`workspace.config.json ${key} must be an integer in 1..65535`);
+    }
+  }
+  if (config.httpPort === config.httpsPort) {
+    throw new Error("workspace.config.json httpPort and httpsPort must differ");
+  }
   if (!config.domainSuffix || config.domainSuffix.includes(".")) {
     throw new Error("domainSuffix must be a single dns label such as localhost");
   }
@@ -84,7 +92,7 @@ export function featurePlan(config) {
     const apps = config.apps.map((app) => {
       const port = config.basePort + feature.index * config.portStride + app.offset;
       const domain = `${app.id}.${feature.name}.${config.domainSuffix}`;
-      const origin = `https://${domain}`;
+      const origin = `https://${domain}${config.httpsPort === 443 ? "" : `:${config.httpsPort}`}`;
       return {
         id: app.id,
         federationName: app.federationName,
@@ -111,21 +119,25 @@ export function featurePlan(config) {
       remotes: apps.filter((app) => app.role === "remote"),
     };
   });
-  const ports = features.flatMap((feature) => feature.apps.map((app) => app.port));
+  const ports = [
+    config.httpPort,
+    config.httpsPort,
+    ...features.flatMap((feature) => feature.apps.map((app) => app.port)),
+  ];
   if (new Set(ports).size !== ports.length) {
-    throw new Error("port formula produced a collision; widen portStride");
+    throw new Error("port formula produced a collision; widen portStride or move httpPort/httpsPort");
   }
   return features;
 }
 
-export function envText(feature, app) {
+export function envText(config, feature, app) {
   const lines = [
     `PORT=${app.port}`,
     "HOST=0.0.0.0",
     `PUBLIC_ORIGIN=${app.origin}`,
     `HMR_HOST=${app.domain}`,
     "HMR_PROTOCOL=wss",
-    "HMR_CLIENT_PORT=443",
+    `HMR_CLIENT_PORT=${config.httpsPort}`,
     `VITE_FEATURE_NAME=${feature.name}`,
     `VITE_APP_ID=${app.id}`,
     `NODE_VERSION=${app.node}`,
