@@ -128,6 +128,26 @@ On this machine, `iptables-legacy` had `FORWARD` policy `DROP`, and Caddy could 
 
 That edits `workspace.config.json`, creates `feature/feature4` and `.worktrees/feature4`, checks out the submodules, installs dependencies, and regenerates env files, the Caddyfile, and `generated/compose/feature4.yml`. Ports are 4400, 4401, and 4402. Remove it with `./scripts/mfe.sh remove-feature feature4`.
 
+## Control the worktrees
+
+`mfe` is a TypeScript CLI. The Ink dashboard and the plain subcommands call the same functions. Ports, domains, and Node pins come from `workspace.config.json` through `scripts/lib/plan.mjs`. The default runtime is A2: each app is `mise exec node@<version> -- npm run dev`. PIDs and logs live in `.mfe/` (gitignored).
+
+```bash
+node cli/run.mjs
+node cli/run.mjs status
+node cli/run.mjs status --json
+node cli/run.mjs up feature1
+node cli/run.mjs down feature1 shell
+node cli/run.mjs restart feature1 remote-a
+node cli/run.mjs logs feature1 shell
+node cli/run.mjs urls
+node cli/run.mjs doctor
+```
+
+With no arguments in a terminal, `mfe` opens the dashboard: one row per feature and app, plus Caddy. `j`/`k` move, `s`/`x`/`r` start, stop, and restart the selected app, and `S`/`X`/`R` do the same for the whole feature. `l` tails that app's log, `o` opens its https URL, and `q` quits. The footer lists the keys.
+
+`up` and `restart` regenerate the Caddyfile and `.env.local`, then start Caddy if it is down. `down` with no feature stops every app and Caddy. `down feature1` leaves Caddy running. `doctor` checks the `.node-version` pins against the config, mise, the three Node installs, the worktrees, `node_modules`, and the Caddy binary. `docs/screenshots/` has captures from a live run.
+
 ## Tests and benchmark
 
 ```bash
