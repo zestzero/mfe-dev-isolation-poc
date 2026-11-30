@@ -1,6 +1,8 @@
 {
   "basePort": 4000,
   "portStride": 100,
+  "httpPort": 8080,
+  "httpsPort": 8443,
   "domainSuffix": "localhost",
   "caddyVersion": "2.11.9",
   "caddyImage": "caddy:2.11.9",

@@ -22,8 +22,8 @@ function writeFile(file, contents) {
 
 function writeGenerated() {
   const generated = path.join(root, "generated");
-  writeFile(path.join(generated, "Caddyfile"), renderCaddyfile(plan, "host"));
-  writeFile(path.join(generated, "Caddyfile.docker"), renderCaddyfile(plan, "docker"));
+  writeFile(path.join(generated, "Caddyfile"), renderCaddyfile(config, plan, "host"));
+  writeFile(path.join(generated, "Caddyfile.docker"), renderCaddyfile(config, plan, "docker"));
   for (const feature of plan) {
     writeFile(
       path.join(generated, "compose", `${feature.name}.yml`),
@@ -34,7 +34,7 @@ function writeGenerated() {
     for (const app of feature.apps) {
       const dir = appDir(root, feature.name, app.id);
       if (!fs.existsSync(dir)) continue;
-      writeFile(path.join(dir, ".env.local"), envText(feature, app));
+      writeFile(path.join(dir, ".env.local"), envText(config, feature, app));
     }
   }
   writeFile(path.join(generated, "compose", "all.yml"), renderAllCompose(config, plan, root));

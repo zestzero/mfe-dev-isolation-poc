@@ -24,13 +24,13 @@ Rspack's Module Federation runtime is the closer match for a Webpack-era product
 
 ## Variant A
 
-Host Caddy (`tls internal`, ports 80 and 443) reverse-proxies `https://<app>.<feature>.localhost` to `127.0.0.1:<port>`. Each app is `npm run dev` in that worktree. `scripts/variant-a.sh` starts, stops, and reports status. Pid files and logs live in `.run/`.
+Host Caddy (`tls internal`, ports `httpPort` 8080 and `httpsPort` 8443) reverse-proxies `https://<app>.<feature>.localhost:8443` to `127.0.0.1:<port>`. Each app is `npm run dev` in that worktree. `scripts/variant-a.sh` starts, stops, and reports status. Pid files and logs live in `.run/`.
 
 ## Variant B
 
 One compose project per worktree, plus the shared edge project. Source is bind-mounted. `node_modules` is a named volume so a host install (or a macOS `node_modules` of the wrong arch) does not hide the container's modules, and so the install survives a warm restart. The container runs `npm ci --offline` against the host npm cache, because a parallel online install from inside the containers timed out here. Compose sets `WATCH_POLLING=1` and `WATCH_POLL_INTERVAL=200`. Native Linux bind mounts usually deliver inotify; Docker Desktop on macOS and Windows does not. Polling is the switch that keeps one compose file working in both places. The same `.env.local` the host uses is passed in with `env_file`.
 
-Both variants want host port 443, so they are run one at a time, not stacked.
+Both variants want host port 8443, so they are run one at a time, not stacked.
 
 ## Port and domain scheme
 

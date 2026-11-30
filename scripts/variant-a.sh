@@ -149,7 +149,7 @@ case "$cmd" in
       echo "caddy down"
     fi
     while IFS= read -r feature; do
-      while IFS=$'\t' read -r id port domain _origin _dir; do
+      while IFS=$'\t' read -r id port _domain origin _dir; do
         pidfile="$RUN/${feature}-${id}.pid"
         state="down"
         pid="-"
@@ -157,7 +157,7 @@ case "$cmd" in
           state="up"
           pid="$(cat "$pidfile")"
         fi
-        code="$(curl -k -s -o /dev/null -w "%{http_code}" --max-time 2 "https://${domain}/" || echo 000)"
+        code="$(curl -k -s -o /dev/null -w "%{http_code}" --max-time 2 "${origin}/" || echo 000)"
         printf '%s %s %s pid=%s port=%s https=%s\n' "$state" "$feature" "$id" "$pid" "$port" "$code"
       done < <(node scripts/generate.mjs --list "$feature")
     done < <(node scripts/generate.mjs --list-features)

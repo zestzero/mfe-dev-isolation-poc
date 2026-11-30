@@ -61,7 +61,7 @@ if (!httpOnly && failures.length === 0) {
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
       });
-      const url = `https://shell.${name}.localhost/`;
+      const url = `${plan.find((item) => item.name === name).host.origin}/`;
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
       await page.waitForSelector(`[data-feature="${name}"]`, { timeout: 20000 });
       await page.waitForSelector('[data-remote="remote-a"] [data-mark]', { timeout: 20000 });

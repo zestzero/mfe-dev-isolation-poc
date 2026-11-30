@@ -1,10 +1,12 @@
 import path from "node:path";
 
-export function renderCaddyfile(plan, mode) {
+export function renderCaddyfile(config, plan, mode) {
   const lines = [
     "# Generated from workspace.config.json by scripts/generate.mjs. Do not edit.",
     "# The default localhost admin endpoint stays enabled so scripts can reload and stop Caddy.",
     "{",
+    `\thttp_port ${config.httpPort}`,
+    `\thttps_port ${config.httpsPort}`,
     "\tauto_https disable_redirects",
     "\tlocal_certs",
     "\tskip_install_trust",
@@ -122,8 +124,8 @@ export function renderAllCompose(config, plan, root) {
     image: ${config.caddyImage}
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
+      - "${config.httpPort}:${config.httpPort}"
+      - "${config.httpsPort}:${config.httpsPort}"
     volumes:
       - ../Caddyfile.docker:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -159,8 +161,8 @@ services:
     image: ${config.caddyImage}
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
+      - "${config.httpPort}:${config.httpPort}"
+      - "${config.httpsPort}:${config.httpsPort}"
     volumes:
       - ../generated/Caddyfile.docker:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

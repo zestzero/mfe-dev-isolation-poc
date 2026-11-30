@@ -136,17 +136,6 @@ Hybrid was checked in Chrome: feature 1's shell showed both remotes, with remote
 
 Nix, devbox, devenv, Dev Containers, and process-compose/overmind/mprocs were not measured. The first three are another toolchain manager. Dev Containers would launch C or B. A process supervisor would sit between the tool and `mise exec` or Compose without selecting Node. The tool is that supervisor.
 
-## The control app, not built yet
+## The control app
 
-Build a CLI first, in TypeScript, in this repo, importing `scripts/lib/plan.mjs`. Do not start with Ink, Bubble Tea, or Tauri. The work is process and container control, and a TUI can call the same commands later. A second language would fork the port and Node rules that already live in the generator.
-
-Commands:
-
-- `mfe worktree add <name> <index>` and `mfe worktree remove <name>` wrap the existing add and remove scripts.
-- `mfe start|stop|restart [feature] [app]` calls A2 (`mise exec`) or C (`docker compose up -d <service>`), chosen by a flag or config, not by a second copy of the port math.
-- `mfe status` prints pid or container state, the Node version that is actually running, and HTTP status for the shell and each `remoteEntry.js`.
-- `mfe logs [feature] [app]` tails the pid log or `docker compose logs`.
-- `mfe urls` prints the https domains from the plan.
-- `mfe doctor` runs `check-node.mjs --agree` and, for A2, `mise exec node@<version> -- node -v` in each app.
-
-The CLI reads and writes only `workspace.config.json`, then runs the generator. It does not invent ports. A2 is the default runtime. C is the other one it should know how to drive, for a machine without mise. Hybrid is not a mode.
+`mfe` (`cli/run.mjs`) is the TypeScript CLI. `scripts/lib/plan.mjs` is still the only port, domain, and Node-pin math. The Ink dashboard is a view over the same functions as `status`, `up`, `down`, `restart`, `logs`, `urls`, and `doctor`. A2 is the runtime it drives. Variant C, hybrid, and `worktree add` / `remove` stay on the shell scripts. The CLI does not write `workspace.config.json`.

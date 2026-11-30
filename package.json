@@ -2,12 +2,25 @@
   "name": "mfe-local-envs",
   "private": true,
   "type": "module",
+  "bin": {
+    "mfe": "./cli/run.mjs"
+  },
   "scripts": {
-    "test": "node --test scripts/plan.test.mjs",
+    "test": "node --test scripts/plan.test.mjs && node --import tsx --test cli/core/core.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "mfe": "node cli/run.mjs",
     "generate": "node scripts/generate.mjs",
     "verify": "node scripts/verify.mjs"
   },
   "devDependencies": {
-    "puppeteer-core": "25.19.0"
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "puppeteer-core": "25.19.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "ink": "^5.2.1",
+    "react": "^18.3.1",
+    "tsx": "^4.23.15"
   }
 }
