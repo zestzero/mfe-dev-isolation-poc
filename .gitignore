@@ -6,6 +6,7 @@ dist/
 .worktrees/
 .git-remotes/
 .run/
+.mfe/
 .caddy-data/
 .caddy-config/
 bin/
